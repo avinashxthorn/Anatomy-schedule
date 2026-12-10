@@ -17,13 +17,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Ten schedule integrity checks
         run: |
           mkdir -p /tmp/plan-checks
           javac -encoding UTF-8 -d /tmp/plan-checks app/src/main/java/com/avi/anatomyschedule/Plan.java tests/PlanChecks.java
           java -cp /tmp/plan-checks PlanChecks
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
+          accept-android-sdk-licenses: true
       - name: Build and lint
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - uses: actions/upload-artifact@v4
